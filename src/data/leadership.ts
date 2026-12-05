@@ -19,7 +19,7 @@ export interface Person {
   slug: string;
   name: string;
   role: string;
-  /** Optional professional background shown under the role. */
+  /** Optional background (education or profession) shown under the role. "A · B" shows on two lines. */
   profession?: string;
   /** Optional portrait. Without one, the card shows the person's initials. */
   photo?: ImageMetadata;
@@ -62,7 +62,7 @@ export const boardOfDirectors: Person[] = [
     slug: 'neha-rameshbhai-patel',
     name: 'Neha Rameshbhai Patel',
     role: 'Director',
-    profession: 'Medical Office Assistant',
+    profession: 'Master of Human Resource Development',
     photo: nehaPhoto,
     vision: {
       quote:
@@ -76,7 +76,7 @@ export const boardOfDirectors: Person[] = [
     slug: 'rakesh-kumar',
     name: 'Rakesh Kumar',
     role: 'Director',
-    profession: 'Teacher',
+    profession: 'MBA in HR · M.Sc. in Computer Science',
     photo: rakeshPhoto,
     vision: {
       quote:

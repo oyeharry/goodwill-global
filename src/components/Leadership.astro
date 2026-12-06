@@ -1,6 +1,6 @@
 ---
-import Icon from '@/components/Icon.astro';
 import PersonCard from '@/components/PersonCard.astro';
+import Portrait from '@/components/Portrait.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import { leadership } from '@/data/content';
 import { everyone } from '@/data/leadership';
@@ -14,18 +14,19 @@ import { everyone } from '@/data/leadership';
       {everyone.map((person) => <PersonCard person={person} />)}
     </ul>
 
-    <!-- Members note: part of the same group as the cards above, not a separate section. -->
-    <div id="members" class="mt-8 flex gap-4 border-l-4 border-accent-500 py-1 pl-5 sm:gap-5">
-      <span
-        class="mt-0.5 hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-900 text-accent-400 sm:flex"
-        aria-hidden="true"
-      >
-        <Icon name="hands" class="h-5 w-5" />
-      </span>
-      <div class="max-w-3xl">
-        <p class="text-xs font-semibold tracking-[0.2em] text-accent-700 uppercase">{leadership.members.label}</p>
-        <p class="mt-1.5 font-display text-lg font-semibold text-brand-950">{leadership.members.lead}</p>
-        <p class="mt-1.5 text-sm leading-relaxed text-ink/70">{leadership.members.text}</p>
+    <!-- Members: a row of the same faces leads into the text, so it reads as part of the group above. -->
+    <div id="members" class="mt-10 flex flex-col gap-5 border-t border-brand-900/10 pt-8 sm:flex-row sm:items-center sm:gap-8">
+      <ul class="flex shrink-0 -space-x-3" aria-hidden="true">
+        {
+          everyone.map((person) => (
+            <li>
+              <Portrait person={person} size={44} class="h-11 w-11 rounded-full ring-3 ring-cream [&_span]:text-sm" />
+            </li>
+          ))
+        }
+      </ul>
+      <div class="max-w-3xl space-y-2 text-ink/70">
+        {leadership.members.map((paragraph) => <p>{paragraph}</p>)}
       </div>
     </div>
   </div>

@@ -12,10 +12,10 @@ import { workAreas } from '@/data/content';
       lead="Seven areas where charitable initiatives and collective effort can change lives."
     />
 
-    <ol class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <ol data-reveal-group class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {
         workAreas.map((area, index) => (
-          <li class="card flex flex-col p-6">
+          <li class="card lift flex flex-col p-6">
             <div class="flex items-center justify-between">
               <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-900 text-accent-400">
                 <Icon name={area.icon} />

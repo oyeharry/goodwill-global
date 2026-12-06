@@ -149,13 +149,27 @@ export const leadership = {
   title: 'The people behind the purpose.',
   boardIntro:
     'The Foundation is guided by a dedicated Board of Directors responsible for its governance, administration and overall development.',
-  members: {
-    title: 'Our members',
-    paragraphs: [
-      'Our members are an integral part of Goodwill Global Foundation. They contribute through their participation, ideas, dedication and commitment to the Foundation’s charitable objectives.',
-      'Together, our leadership team and members work towards building stronger communities and creating a positive impact on society.',
-    ],
-  },
+};
+
+/** The members section: the wider community, with a shared voice instead of individual quotes. */
+export const members = {
+  eyebrow: 'Our members',
+  title: 'Many hands, one purpose.',
+  paragraphs: [
+    'Our members are an integral part of Goodwill Global Foundation. They contribute through their participation, ideas, dedication and commitment to the Foundation’s charitable objectives.',
+    'Together, our leadership team and members work towards building stronger communities and creating a positive impact on society.',
+  ],
+  beliefsTitle: 'What we believe, together',
+  /** Shared thinking, distilled from the visions our people have written. */
+  beliefs: [
+    'Every person deserves dignity, respect and an equal chance to grow.',
+    'Education and healthcare should be within everyone’s reach.',
+    'Kindness has no boundaries. Humanity comes before our differences.',
+    'Real change comes from action on the ground, not words on paper.',
+  ],
+  /** Same label and destination as the header button, so joining in has one name. */
+  cta: 'Get involved',
+  ctaHref: '#get-involved',
 };
 
 export const together = {

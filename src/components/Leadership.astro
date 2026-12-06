@@ -13,16 +13,9 @@ import { everyone } from '@/data/leadership';
       lead={leadership.boardIntro}
     />
 
-    <ul id="board" class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+    <ul id="board" data-reveal-group class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
       {everyone.map((person) => <PersonCard person={person} />)}
     </ul>
-
-    <div id="members" class="mt-14 rounded-3xl bg-brand-50 p-7 sm:p-10">
-      <h3 class="font-display text-2xl font-semibold text-brand-950">{leadership.members.title}</h3>
-      <div class="mt-4 max-w-3xl space-y-3 text-ink/75">
-        {leadership.members.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-      </div>
-    </div>
   </div>
 </section>
 

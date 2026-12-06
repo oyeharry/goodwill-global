@@ -26,23 +26,21 @@ export interface NavItem extends NavLink {
   children?: NavLink[];
 }
 
+/**
+ * Main menu, in the same order as the page. Every link lands on a different
+ * screen on both phone and desktop (vision & mission sit beside "Who we are"
+ * on desktop, so they share the "About us" link).
+ */
 export const navigation: NavItem[] = [
-  {
-    label: 'About us',
-    href: '#about',
-    children: [
-      { label: 'Who we are', href: '#about' },
-      { label: 'Vision & mission', href: '#vision' },
-      { label: 'Our commitment', href: '#commitment' },
-    ],
-  },
+  { label: 'About us', href: '#about' },
   { label: 'What we do', href: '#work' },
+  { label: 'Our commitment', href: '#commitment' },
   {
     label: 'Leadership',
-    href: '#leadership',
+    href: '#founder',
     children: [
       { label: 'Our founder', href: '#founder' },
-      { label: 'Our team', href: '#board' },
+      { label: 'Our team', href: '#leadership' },
       { label: 'Our members', href: '#members' },
     ],
   },

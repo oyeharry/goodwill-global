@@ -18,7 +18,7 @@ import { navigation } from '@/data/site';
               <li class="group relative">
                 <a
                   href={item.href}
-                  class="flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium text-brand-950 hover:bg-brand-50"
+                  class="flex items-center gap-1 rounded-full px-2.5 py-2 text-sm font-medium whitespace-nowrap text-brand-950 hover:bg-brand-50 xl:px-4"
                 >
                   {item.label}
                   {item.children && (
@@ -48,7 +48,7 @@ import { navigation } from '@/data/site';
       </nav>
 
       <div class="flex items-center gap-2">
-        <a href="#get-involved" class="btn btn-primary hidden sm:inline-flex">Get involved</a>
+        <a href="#get-involved" class="btn btn-primary hidden whitespace-nowrap sm:inline-flex">Get involved</a>
         <button
           type="button"
           id="menu-toggle"

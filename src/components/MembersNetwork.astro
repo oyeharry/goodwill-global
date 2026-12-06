@@ -1,0 +1,301 @@
+---
+/**
+ * Decorative "network of people": a small gold core (the leadership) linked
+ * to a wider ring of members that fades outward, hinting there are more.
+ *
+ * Alive: every dot floats gently on its own, the gold core a little more,
+ * and the glow behind it breathes. When the pointer moves over the
+ * surrounding box, nearby dots drift towards it and spring back when it
+ * leaves. A tap (or click) sends a ripple out from that point: nearby dots
+ * are pushed gently away and bounce back, so it responds to touch too. Purely visual, so it is
+ * hidden from screen readers, and it stays still for people who prefer
+ * reduced motion.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
+const W = 320;
+const H = 240;
+const cx = W / 2;
+const cy = H / 2;
+
+// Deterministic pseudo-random numbers, so every build draws the same picture.
+let seed = 7;
+const rand = () => {
+  seed = (seed * 16807) % 2147483647;
+  return (seed - 1) / 2147483646;
+};
+
+interface Node {
+  x: number;
+  y: number;
+  r: number;
+  fill: string;
+  opacity: number;
+}
+
+// Seven gold nodes in the centre, one for each leader shown above.
+const core: Node[] = Array.from({ length: 7 }, (_, i) => {
+  const a = (i / 7) * Math.PI * 2 - Math.PI / 2;
+  const r = i === 0 ? 0 : 34;
+  return { x: cx + Math.cos(a) * r * 1.15, y: cy + Math.sin(a) * r * 0.95, r: i === 0 ? 7 : 5.5, fill: '#e0b552', opacity: 1 };
+});
+
+// Members in two rings around the core, fading as they move outward.
+const members: Node[] = [
+  ...Array.from({ length: 12 }, (_, i) => ({ ring: 1, i, n: 12 })),
+  ...Array.from({ length: 18 }, (_, i) => ({ ring: 2, i, n: 18 })),
+].map(({ ring, i, n }) => {
+  const a = (i / n) * Math.PI * 2 + rand() * 0.35 + (ring === 2 ? 0.17 : 0);
+  const r = (ring === 1 ? 72 : 108) + (rand() - 0.5) * 16;
+  return {
+    x: cx + Math.cos(a) * r * 1.3,
+    y: cy + Math.sin(a) * r * 0.82,
+    r: ring === 1 ? 4 : 3,
+    fill: 'white',
+    opacity: ring === 1 ? 0.85 : 0.45,
+  };
+});
+
+// One list of nodes; links refer to them by index so the script can move both together.
+const nodes = [...core, ...members];
+const CORE = 7;
+const RING1_END = CORE + 12;
+const nearest = (i: number, from: number, to: number) => {
+  let best = from;
+  for (let j = from; j < to; j++) {
+    if (Math.hypot(nodes[j].x - nodes[i].x, nodes[j].y - nodes[i].y) < Math.hypot(nodes[best].x - nodes[i].x, nodes[best].y - nodes[i].y)) best = j;
+  }
+  return best;
+};
+
+const links = [
+  ...Array.from({ length: 6 }, (_, k) => ({ a: 0, b: k + 1, opacity: 0.55 })),
+  ...Array.from({ length: 6 }, (_, k) => ({ a: k + 1, b: 1 + ((k + 1) % 6), opacity: 0.4 })),
+  ...Array.from({ length: 12 }, (_, k) => ({ a: CORE + k, b: nearest(CORE + k, 1, CORE), opacity: 0.3 })),
+  ...Array.from({ length: 18 }, (_, k) => ({ a: RING1_END + k, b: nearest(RING1_END + k, CORE, RING1_END), opacity: 0.18 })),
+];
+---
+
+<svg viewBox={`0 0 ${W} ${H}`} class:list={['members-network overflow-visible', className]} aria-hidden="true" fill="none">
+  <defs>
+    <radialGradient id="members-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#e0b552" stop-opacity="0.35"></stop>
+      <stop offset="1" stop-color="#e0b552" stop-opacity="0"></stop>
+    </radialGradient>
+  </defs>
+  <ellipse data-glow cx={cx} cy={cy} rx="80" ry="62" fill="url(#members-glow)"></ellipse>
+  {
+    links.map((l) => (
+      <line
+        data-a={l.a}
+        data-b={l.b}
+        x1={nodes[l.a].x}
+        y1={nodes[l.a].y}
+        x2={nodes[l.b].x}
+        y2={nodes[l.b].y}
+        stroke="white"
+        stroke-opacity={l.opacity}
+        stroke-width="1"
+      />
+    ))
+  }
+  {
+    nodes.map((n) => (
+      <circle data-node data-core={n.fill !== 'white' ? '' : undefined} cx={n.x} cy={n.y} r={n.r} fill={n.fill} fill-opacity={n.opacity} />
+    ))
+  }
+</svg>
+
+<script>
+  const PULL_RADIUS = 130; // SVG units: how far the pointer reaches
+  const MAX_SHIFT = 30; // SVG units: furthest a dot can drift towards the pointer
+  const EASE = 0.12; // how quickly dots follow and settle
+  const FLOAT_CORE = 3.5; // SVG units: idle float of the gold dots
+  const FLOAT_MEMBER = 1.6; // SVG units: idle float of the white dots
+  const TAP_RADIUS = 150; // SVG units: how far a tap's ripple reaches
+  const TAP_PUSH = 26; // SVG units: how far a tap pushes the nearest dots
+  const TAP_HOLD = 260; // ms before pushed dots spring back
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<SVGSVGElement>('svg.members-network').forEach((svg) => {
+    const area = (svg.closest('[data-network-area]') as HTMLElement | null) ?? svg.parentElement!;
+    const circles = [...svg.querySelectorAll<SVGCircleElement>('circle[data-node]')];
+    const lines = [...svg.querySelectorAll<SVGLineElement>('line[data-a]')];
+    const glow = svg.querySelector<SVGEllipseElement>('ellipse[data-glow]');
+    const ends = lines.map((l) => [Number(l.dataset.a), Number(l.dataset.b)]);
+
+    const dots = circles.map((c, i) => {
+      const isCore = c.hasAttribute('data-core');
+      return {
+        el: c,
+        homeX: c.cx.baseVal.value,
+        homeY: c.cy.baseVal.value,
+        r: c.r.baseVal.value,
+        isCore,
+        // Each dot gets its own rhythm so the network never moves in lockstep.
+        amp: isCore ? FLOAT_CORE : FLOAT_MEMBER,
+        speed: 0.45 + ((i * 37) % 23) / 40,
+        phase: (i * 2.39) % (Math.PI * 2),
+        pullX: 0,
+        pullY: 0,
+        x: c.cx.baseVal.value,
+        y: c.cy.baseVal.value,
+      };
+    });
+
+    let running = false;
+    let visible = false;
+    let hovering = false;
+
+    function frame(now: number) {
+      const t = now / 1000;
+      const still = reduceMotion.matches;
+      let settling = false;
+
+      dots.forEach((d) => {
+        const floatX = still ? 0 : Math.sin(t * d.speed + d.phase) * d.amp;
+        const floatY = still ? 0 : Math.cos(t * d.speed * 0.8 + d.phase * 1.3) * d.amp;
+        const tx = d.homeX + floatX + d.pullX;
+        const ty = d.homeY + floatY + d.pullY;
+        d.x += (tx - d.x) * EASE;
+        d.y += (ty - d.y) * EASE;
+        if (Math.abs(tx - d.x) > 0.05 || Math.abs(ty - d.y) > 0.05) settling = true;
+        d.el.setAttribute('cx', d.x.toFixed(2));
+        d.el.setAttribute('cy', d.y.toFixed(2));
+        if (d.isCore && !still) {
+          // Gold dots softly pulse in size.
+          d.el.setAttribute('r', (d.r * (1 + Math.sin(t * 1.6 + d.phase) * 0.12)).toFixed(2));
+        }
+      });
+
+      lines.forEach((l, k) => {
+        const [a, b] = ends[k];
+        l.setAttribute('x1', dots[a].x.toFixed(2));
+        l.setAttribute('y1', dots[a].y.toFixed(2));
+        l.setAttribute('x2', dots[b].x.toFixed(2));
+        l.setAttribute('y2', dots[b].y.toFixed(2));
+      });
+
+      if (glow && !still) glow.style.opacity = (0.8 + Math.sin(t * 1.1) * 0.2).toFixed(3);
+
+      // Keep animating while on screen (idle float) or while dots are still settling.
+      running = (visible && !still) || hovering || settling;
+      if (running) requestAnimationFrame(frame);
+    }
+
+    function start() {
+      if (!running) {
+        running = true;
+        requestAnimationFrame(frame);
+      }
+    }
+
+    // Only animate while the graphic is on screen, to save battery.
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) start();
+    }).observe(svg);
+
+    area.addEventListener('pointermove', (event) => {
+      if (reduceMotion.matches) return;
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return;
+      const pt = new DOMPoint(event.clientX, event.clientY).matrixTransform(ctm.inverse());
+      hovering = true;
+      dots.forEach((d) => {
+        const dx = pt.x - d.homeX;
+        const dy = pt.y - d.homeY;
+        const dist = Math.hypot(dx, dy);
+        // Dots near the pointer lean towards it; the pull fades with distance.
+        const pull = Math.max(0, 1 - dist / PULL_RADIUS);
+        const shift = Math.min(MAX_SHIFT, dist) * pull * pull;
+        d.pullX = dist ? (dx / dist) * shift : 0;
+        d.pullY = dist ? (dy / dist) * shift : 0;
+      });
+      start();
+    });
+
+    // Turn a screen position into the SVG's own coordinates.
+    function toSvg(event: PointerEvent) {
+      const ctm = svg.getScreenCTM();
+      return ctm ? new DOMPoint(event.clientX, event.clientY).matrixTransform(ctm.inverse()) : null;
+    }
+
+    // A soft gold ring that grows out from the tap and fades.
+    function ripple(x: number, y: number) {
+      const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      ring.setAttribute('cx', x.toFixed(1));
+      ring.setAttribute('cy', y.toFixed(1));
+      ring.setAttribute('r', '70');
+      ring.setAttribute('class', 'network-ripple');
+      svg.append(ring);
+      ring.addEventListener('animationend', () => ring.remove());
+    }
+
+    let tapTimer = 0;
+    area.addEventListener('pointerdown', (event) => {
+      if (reduceMotion.matches) return;
+      const pt = toSvg(event);
+      if (!pt) return;
+      ripple(pt.x, pt.y);
+      // Push nearby dots away from the tap, then let them spring back.
+      dots.forEach((d) => {
+        const dx = d.homeX - pt.x;
+        const dy = d.homeY - pt.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const push = Math.max(0, 1 - dist / TAP_RADIUS) * TAP_PUSH;
+        d.pullX = (dx / dist) * push;
+        d.pullY = (dy / dist) * push;
+      });
+      hovering = true;
+      start();
+      window.clearTimeout(tapTimer);
+      tapTimer = window.setTimeout(() => {
+        dots.forEach((d) => {
+          d.pullX = 0;
+          d.pullY = 0;
+        });
+        if (event.pointerType !== 'mouse') hovering = false;
+        start();
+      }, TAP_HOLD);
+    });
+
+    area.addEventListener('pointerleave', () => {
+      hovering = false;
+      dots.forEach((d) => {
+        d.pullX = 0;
+        d.pullY = 0;
+      });
+      start();
+    });
+  });
+</script>
+
+<style is:global>
+  /* Ring that spreads from a tap on the members network. */
+  .network-ripple {
+    fill: none;
+    stroke: #e0b552;
+    stroke-width: 1.5;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: network-ripple 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  }
+
+  @keyframes network-ripple {
+    from {
+      opacity: 0.8;
+      transform: scale(0.05);
+    }
+
+    to {
+      opacity: 0;
+      transform: scale(1);
+    }
+  }
+</style>

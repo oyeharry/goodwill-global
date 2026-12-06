@@ -2,7 +2,11 @@
 /**
  * Decorative "network of people": a small gold core (the leadership) linked
  * to a wider ring of members that fades outward, hinting there are more.
- * Purely visual, so it is hidden from screen readers.
+ *
+ * Interactive: when the pointer moves over the surrounding box, nearby dots
+ * drift towards it and spring back when it leaves. Purely visual, so it is
+ * hidden from screen readers, and it stays still for people who prefer
+ * reduced motion.
  */
 interface Props {
   class?: string;
@@ -22,16 +26,23 @@ const rand = () => {
   return (seed - 1) / 2147483646;
 };
 
+interface Node {
+  x: number;
+  y: number;
+  r: number;
+  fill: string;
+  opacity: number;
+}
+
 // Seven gold nodes in the centre, one for each leader shown above.
-const core = Array.from({ length: 7 }, (_, i) => {
+const core: Node[] = Array.from({ length: 7 }, (_, i) => {
   const a = (i / 7) * Math.PI * 2 - Math.PI / 2;
   const r = i === 0 ? 0 : 34;
-  return { x: cx + Math.cos(a) * r * 1.15, y: cy + Math.sin(a) * r * 0.95 };
+  return { x: cx + Math.cos(a) * r * 1.15, y: cy + Math.sin(a) * r * 0.95, r: i === 0 ? 7 : 5.5, fill: '#e0b552', opacity: 1 };
 });
-core[0] = { x: cx, y: cy };
 
 // Members in two rings around the core, fading as they move outward.
-const members = [
+const members: Node[] = [
   ...Array.from({ length: 12 }, (_, i) => ({ ring: 1, i, n: 12 })),
   ...Array.from({ length: 18 }, (_, i) => ({ ring: 2, i, n: 18 })),
 ].map(({ ring, i, n }) => {
@@ -41,24 +52,32 @@ const members = [
     x: cx + Math.cos(a) * r * 1.3,
     y: cy + Math.sin(a) * r * 0.82,
     r: ring === 1 ? 4 : 3,
+    fill: 'white',
     opacity: ring === 1 ? 0.85 : 0.45,
   };
 });
 
-const nearest = (p: { x: number; y: number }, pts: { x: number; y: number }[]) =>
-  pts.reduce((best, q) => (Math.hypot(q.x - p.x, q.y - p.y) < Math.hypot(best.x - p.x, best.y - p.y) ? q : best));
+// One list of nodes; links refer to them by index so the script can move both together.
+const nodes = [...core, ...members];
+const CORE = 7;
+const RING1_END = CORE + 12;
+const nearest = (i: number, from: number, to: number) => {
+  let best = from;
+  for (let j = from; j < to; j++) {
+    if (Math.hypot(nodes[j].x - nodes[i].x, nodes[j].y - nodes[i].y) < Math.hypot(nodes[best].x - nodes[i].x, nodes[best].y - nodes[i].y)) best = j;
+  }
+  return best;
+};
 
-// Links: core to centre, each member to its nearest closer neighbour.
-const ring1 = members.slice(0, 12);
 const links = [
-  ...core.slice(1).map((p) => ({ a: core[0], b: p, opacity: 0.55 })),
-  ...core.slice(1).map((p, i) => ({ a: p, b: core[1 + ((i + 1) % 6)], opacity: 0.4 })),
-  ...ring1.map((p) => ({ a: p, b: nearest(p, core.slice(1)), opacity: 0.3 })),
-  ...members.slice(12).map((p) => ({ a: p, b: nearest(p, ring1), opacity: 0.18 })),
+  ...Array.from({ length: 6 }, (_, k) => ({ a: 0, b: k + 1, opacity: 0.55 })),
+  ...Array.from({ length: 6 }, (_, k) => ({ a: k + 1, b: 1 + ((k + 1) % 6), opacity: 0.4 })),
+  ...Array.from({ length: 12 }, (_, k) => ({ a: CORE + k, b: nearest(CORE + k, 1, CORE), opacity: 0.3 })),
+  ...Array.from({ length: 18 }, (_, k) => ({ a: RING1_END + k, b: nearest(RING1_END + k, CORE, RING1_END), opacity: 0.18 })),
 ];
 ---
 
-<svg viewBox={`0 0 ${W} ${H}`} class={className} aria-hidden="true" fill="none">
+<svg viewBox={`0 0 ${W} ${H}`} class:list={['members-network overflow-visible', className]} aria-hidden="true" fill="none">
   <defs>
     <radialGradient id="members-glow" cx="50%" cy="50%" r="50%">
       <stop offset="0" stop-color="#e0b552" stop-opacity="0.35"></stop>
@@ -68,9 +87,90 @@ const links = [
   <ellipse cx={cx} cy={cy} rx="80" ry="62" fill="url(#members-glow)"></ellipse>
   {
     links.map((l) => (
-      <line x1={l.a.x} y1={l.a.y} x2={l.b.x} y2={l.b.y} stroke="white" stroke-opacity={l.opacity} stroke-width="1" />
+      <line
+        data-a={l.a}
+        data-b={l.b}
+        x1={nodes[l.a].x}
+        y1={nodes[l.a].y}
+        x2={nodes[l.b].x}
+        y2={nodes[l.b].y}
+        stroke="white"
+        stroke-opacity={l.opacity}
+        stroke-width="1"
+      />
     ))
   }
-  {members.map((m) => <circle cx={m.x} cy={m.y} r={m.r} fill="white" fill-opacity={m.opacity} />)}
-  {core.map((p, i) => <circle cx={p.x} cy={p.y} r={i === 0 ? 7 : 5.5} fill="#e0b552" />)}
+  {
+    nodes.map((n) => (
+      <circle data-node cx={n.x} cy={n.y} r={n.r} fill={n.fill} fill-opacity={n.opacity} />
+    ))
+  }
 </svg>
+
+<script>
+  const PULL_RADIUS = 130; // SVG units: how far the pointer reaches
+  const MAX_SHIFT = 30; // SVG units: furthest a dot can drift
+  const EASE = 0.12; // spring speed back and forth
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<SVGSVGElement>('svg.members-network').forEach((svg) => {
+    const area = (svg.closest('[data-network-area]') as HTMLElement | null) ?? svg.parentElement!;
+    const circles = [...svg.querySelectorAll<SVGCircleElement>('circle[data-node]')];
+    const lines = [...svg.querySelectorAll<SVGLineElement>('line[data-a]')];
+    const home = circles.map((c) => ({ x: c.cx.baseVal.value, y: c.cy.baseVal.value }));
+    const pos = home.map((p) => ({ ...p }));
+    const target = home.map((p) => ({ ...p }));
+    const ends = lines.map((l) => [Number(l.dataset.a), Number(l.dataset.b)]);
+    let frame = 0;
+
+    function draw() {
+      let moving = false;
+      pos.forEach((p, i) => {
+        p.x += (target[i].x - p.x) * EASE;
+        p.y += (target[i].y - p.y) * EASE;
+        if (Math.abs(target[i].x - p.x) > 0.05 || Math.abs(target[i].y - p.y) > 0.05) moving = true;
+        circles[i].setAttribute('cx', p.x.toFixed(2));
+        circles[i].setAttribute('cy', p.y.toFixed(2));
+      });
+      lines.forEach((l, k) => {
+        const [a, b] = ends[k];
+        l.setAttribute('x1', pos[a].x.toFixed(2));
+        l.setAttribute('y1', pos[a].y.toFixed(2));
+        l.setAttribute('x2', pos[b].x.toFixed(2));
+        l.setAttribute('y2', pos[b].y.toFixed(2));
+      });
+      frame = moving ? requestAnimationFrame(draw) : 0;
+    }
+
+    function animate() {
+      if (!frame) frame = requestAnimationFrame(draw);
+    }
+
+    area.addEventListener('pointermove', (event) => {
+      if (reduceMotion.matches) return;
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return;
+      const pt = new DOMPoint(event.clientX, event.clientY).matrixTransform(ctm.inverse());
+      home.forEach((h, i) => {
+        const dx = pt.x - h.x;
+        const dy = pt.y - h.y;
+        const dist = Math.hypot(dx, dy);
+        // Dots near the pointer lean towards it; the pull fades with distance.
+        const pull = Math.max(0, 1 - dist / PULL_RADIUS);
+        const shift = Math.min(MAX_SHIFT, dist) * pull * pull;
+        target[i].x = h.x + (dist ? (dx / dist) * shift : 0);
+        target[i].y = h.y + (dist ? (dy / dist) * shift : 0);
+      });
+      animate();
+    });
+
+    area.addEventListener('pointerleave', () => {
+      home.forEach((h, i) => {
+        target[i].x = h.x;
+        target[i].y = h.y;
+      });
+      animate();
+    });
+  });
+</script>

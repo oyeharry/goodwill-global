@@ -148,13 +148,18 @@ export const founderProfile =
 export const leadership = {
   eyebrow: 'Our people',
   title: 'The people behind the purpose.',
-  boardIntro:
-    'The Foundation is guided by a dedicated Board of Directors responsible for its governance, administration and overall development.',
-  /** Closing line under the leader cards, tied to them by the row of faces beside it. */
-  members: [
-    'Our members are an integral part of Goodwill Global Foundation. They contribute through their participation, ideas, dedication and commitment to the Foundation’s charitable objectives.',
-    'Together, our leadership team and members work towards building stronger communities and creating a positive impact on society.',
-  ],
+  intro:
+    'The Foundation is guided by a dedicated Board of Directors responsible for its governance, administration and overall development. Together, our leadership team and members work towards building stronger communities and creating a positive impact on society.',
+  /** The last card in the people grid: points to the wider membership beyond the leaders shown. */
+  members: {
+    label: 'Our members',
+    title: 'And many more.',
+    // Split in two so phones can show just the first sentence and keep the card the same height as its neighbour.
+    text: 'Our members are an integral part of Goodwill Global Foundation.',
+    more: 'They contribute through their participation, ideas, dedication and commitment to the Foundation’s charitable objectives.',
+    cta: 'Become a member',
+    subject: 'Membership enquiry',
+  },
 };
 
 export const together = {

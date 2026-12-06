@@ -1,34 +1,39 @@
 ---
+import Icon from '@/components/Icon.astro';
 import PersonCard from '@/components/PersonCard.astro';
-import Portrait from '@/components/Portrait.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import { leadership } from '@/data/content';
 import { everyone } from '@/data/leadership';
+import { site } from '@/data/site';
+
+const { members } = leadership;
 ---
 
 <section id="leadership" class="section">
   <div class="container-page">
-    <SectionHeading eyebrow={leadership.eyebrow} title={leadership.title} lead={leadership.boardIntro} />
+    <SectionHeading eyebrow={leadership.eyebrow} title={leadership.title} lead={leadership.intro} />
 
     <ul id="board" class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
       {everyone.map((person) => <PersonCard person={person} />)}
-    </ul>
 
-    <!-- Members: a row of the same faces leads into the text, so it reads as part of the group above. -->
-    <div id="members" class="mt-10 flex flex-col gap-5 border-t border-brand-900/10 pt-8 sm:flex-row sm:items-center sm:gap-8">
-      <ul class="flex shrink-0 -space-x-3" aria-hidden="true">
-        {
-          everyone.map((person) => (
-            <li>
-              <Portrait person={person} size={44} class="h-11 w-11 rounded-full ring-3 ring-cream [&_span]:text-sm" />
-            </li>
-          ))
-        }
-      </ul>
-      <div class="max-w-3xl space-y-2 text-ink/70">
-        {leadership.members.map((paragraph) => <p>{paragraph}</p>)}
-      </div>
-    </div>
+      <!-- Closing card of the grid: the wider membership beyond the leaders above. -->
+      <li id="members" class="flex flex-col rounded-3xl bg-brand-900 p-5 text-white sm:p-6">
+        <span class="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-accent-400" aria-hidden="true">
+          <Icon name="hands" class="h-5 w-5" />
+        </span>
+        <p class="mt-5 text-xs font-semibold tracking-[0.2em] text-accent-300 uppercase">{members.label}</p>
+        <h4 class="mt-2 font-display text-2xl leading-snug font-semibold">{members.title}</h4>
+        <p class="mt-3 text-sm leading-relaxed text-white/75">
+          {members.text} <span class="hidden sm:inline">{members.more}</span>
+        </p>
+        <a
+          href={`mailto:${site.email}?subject=${encodeURIComponent(members.subject)}`}
+          class="mt-auto inline-flex min-h-11 items-end gap-1 pt-4 text-sm font-semibold text-accent-300 hover:text-accent-400"
+        >
+          {members.cta} <Icon name="arrow" class="hidden h-4 w-4 sm:block" />
+        </a>
+      </li>
+    </ul>
   </div>
 </section>
 

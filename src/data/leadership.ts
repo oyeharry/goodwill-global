@@ -25,6 +25,13 @@ export interface Person {
   photo?: ImageMetadata;
   /** Optional personal vision for joining the foundation. */
   vision?: PersonalVision;
+  /** Optional full list of qualifications, shown with institutions in the "Read vision" pop-up. */
+  qualifications?: Qualification[];
+}
+
+export interface Qualification {
+  degree: string;
+  institution: string;
 }
 
 /*
@@ -76,8 +83,18 @@ export const boardOfDirectors: Person[] = [
     slug: 'rakesh-kumar',
     name: 'Rakesh Kumar',
     role: 'Director',
-    profession: 'MBA in HR · M.Sc. in Computer Science',
+    profession:
+      'MBA in Human Resource · M.Sc. in Computer Science · M.A. in English · Diploma in Software Engineering · PGDCA · B.A., B.Ed.',
     photo: rakeshPhoto,
+    // Order as requested: MBA and M.Sc. first.
+    qualifications: [
+      { degree: 'MBA in Human Resource', institution: 'Punjab Technical University' },
+      { degree: 'M.Sc. in Computer Science', institution: 'Lovely Professional University' },
+      { degree: 'M.A. in English', institution: 'Himachal Pradesh University' },
+      { degree: 'Diploma in Software Engineering', institution: 'Lord Shiva of Education, Sundernagar' },
+      { degree: 'PGDCA', institution: 'MCRPV, Bhopal' },
+      { degree: 'B.A. and B.Ed.', institution: 'Himachal Pradesh University' },
+    ],
     vision: {
       quote:
         'Until we wipe away the tears of the person standing at the very end of the line, no progress holds real value.',

@@ -1,4 +1,5 @@
 ---
+import Icon from '@/components/Icon.astro';
 import PersonCard from '@/components/PersonCard.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import { leadership } from '@/data/content';
@@ -7,14 +8,26 @@ import { everyone } from '@/data/leadership';
 
 <section id="leadership" class="section">
   <div class="container-page">
-    <SectionHeading eyebrow={leadership.eyebrow} title={leadership.title} />
-    <div class="mt-4 max-w-3xl space-y-3 text-lg text-ink/70">
-      {leadership.intro.map((paragraph) => <p>{paragraph}</p>)}
-    </div>
+    <SectionHeading eyebrow={leadership.eyebrow} title={leadership.title} lead={leadership.boardIntro} />
 
     <ul id="board" class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
       {everyone.map((person) => <PersonCard person={person} />)}
     </ul>
+
+    <!-- Members note: part of the same group as the cards above, not a separate section. -->
+    <div id="members" class="mt-8 flex gap-4 border-l-4 border-accent-500 py-1 pl-5 sm:gap-5">
+      <span
+        class="mt-0.5 hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-900 text-accent-400 sm:flex"
+        aria-hidden="true"
+      >
+        <Icon name="hands" class="h-5 w-5" />
+      </span>
+      <div class="max-w-3xl">
+        <p class="text-xs font-semibold tracking-[0.2em] text-accent-700 uppercase">{leadership.members.label}</p>
+        <p class="mt-1.5 font-display text-lg font-semibold text-brand-950">{leadership.members.lead}</p>
+        <p class="mt-1.5 text-sm leading-relaxed text-ink/70">{leadership.members.text}</p>
+      </div>
+    </div>
   </div>
 </section>
 

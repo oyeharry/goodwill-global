@@ -2,7 +2,6 @@
 import Icon from '@/components/Icon.astro';
 import MembersNetwork from '@/components/MembersNetwork.astro';
 import { members } from '@/data/content';
-import { site } from '@/data/site';
 ---
 
 <!--
@@ -27,7 +26,7 @@ import { site } from '@/data/site';
         <a
           data-reveal
           style="--reveal-delay: 300ms"
-          href={`mailto:${site.email}?subject=${encodeURIComponent(members.subject)}`}
+          href={members.ctaHref}
           class="btn btn-primary group mt-8"
         >
           {members.cta} <Icon name="arrow" class="h-4 w-4 transition group-hover:translate-x-1" />

@@ -167,8 +167,9 @@ export const members = {
     'Kindness has no boundaries. Humanity comes before our differences.',
     'Real change comes from action on the ground, not words on paper.',
   ],
-  cta: 'Become a member',
-  subject: 'Membership enquiry',
+  /** Same label and destination as the header button, so joining in has one name. */
+  cta: 'Get involved',
+  ctaHref: '#get-involved',
 };
 
 export const together = {

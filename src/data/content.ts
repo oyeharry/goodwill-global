@@ -145,17 +145,14 @@ export const commitment = {
 export const founderProfile =
   'Sunil Kumar founded Goodwill Global Foundation with the vision of promoting social welfare, supporting underprivileged communities and contributing towards meaningful social development.';
 
+/** One section for everyone: it opens with the members, then shows the leaders, who are members too. */
 export const leadership = {
+  eyebrow: 'Our members',
   title: 'The people behind the purpose.',
-  boardIntro:
-    'The Foundation is guided by a dedicated Board of Directors responsible for its governance, administration and overall development.',
-  members: {
-    title: 'Our members',
-    paragraphs: [
-      'Our members are an integral part of Goodwill Global Foundation. They contribute through their participation, ideas, dedication and commitment to the Foundation’s charitable objectives.',
-      'Together, our leadership team and members work towards building stronger communities and creating a positive impact on society.',
-    ],
-  },
+  intro: [
+    'Our members are an integral part of Goodwill Global Foundation. They contribute through their participation, ideas, dedication and commitment to the Foundation’s charitable objectives.',
+    'The Foundation is guided by a dedicated Board of Directors responsible for its governance, administration and overall development. Together, our leadership team and members work towards building stronger communities and creating a positive impact on society.',
+  ],
 };
 
 export const together = {

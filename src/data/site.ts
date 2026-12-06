@@ -40,8 +40,7 @@ export const navigation: NavItem[] = [
     href: '#founder',
     children: [
       { label: 'Our founder', href: '#founder' },
-      { label: 'Our team', href: '#leadership' },
-      { label: 'Our members', href: '#members' },
+      { label: 'Our members', href: '#leadership' },
     ],
   },
   { label: 'Contact', href: '#contact' },

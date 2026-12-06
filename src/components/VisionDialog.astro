@@ -28,7 +28,7 @@ const id = `vision-${person.slug}`;
                 {person.name}
               </h3>
               <p class="text-sm text-ink/60">
-                {[person.role, person.profession].filter(Boolean).join(' · ')}
+                {person.qualifications ? person.role : [person.role, person.profession].filter(Boolean).join(' · ')}
               </p>
             </div>
           </div>
@@ -50,6 +50,22 @@ const id = `vision-${person.slug}`;
             <p>{paragraph}</p>
           ))}
         </div>
+
+        {
+          person.qualifications && (
+            <div class="mt-8 border-t border-brand-900/10 pt-6">
+              <h4 class="text-xs font-semibold tracking-[0.2em] text-brand-700 uppercase">Qualifications</h4>
+              <ul class="mt-4 space-y-3">
+                {person.qualifications.map((q) => (
+                  <li>
+                    <p class="font-medium text-brand-950">{q.degree}</p>
+                    <p class="text-sm text-ink/60">{q.institution}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
       </div>
     </dialog>
   )

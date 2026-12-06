@@ -1,5 +1,4 @@
 ---
-import MembersNetwork from '@/components/MembersNetwork.astro';
 import PersonCard from '@/components/PersonCard.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import { leadership } from '@/data/content';
@@ -14,23 +13,9 @@ import { everyone } from '@/data/leadership';
       lead={leadership.boardIntro}
     />
 
-    <ul id="board" class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+    <ul id="board" data-reveal-group class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
       {everyone.map((person) => <PersonCard person={person} />)}
     </ul>
-
-    <div
-      id="members"
-      data-network-area
-      class="mt-14 grid items-center gap-6 overflow-hidden rounded-[2rem] bg-brand-900 p-7 text-white sm:p-10 md:grid-cols-[1fr_auto] md:gap-10"
-    >
-      <div class="order-2 md:order-1">
-        <h3 class="font-display text-2xl font-semibold sm:text-3xl">{leadership.members.title}</h3>
-        <div class="mt-4 max-w-2xl space-y-3 text-white/75">
-          {leadership.members.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-        </div>
-      </div>
-      <MembersNetwork class="order-1 mx-auto w-full max-w-72 md:order-2 md:w-80 md:max-w-none" />
-    </div>
   </div>
 </section>
 

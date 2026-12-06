@@ -7,7 +7,7 @@ import { commitment } from '@/data/content';
   <div class="container-page">
     <SectionHeading light eyebrow="Our commitment" title={commitment.title} lead={commitment.lead} />
 
-    <ul class="mt-12 grid gap-5 md:grid-cols-3">
+    <ul data-reveal-group class="mt-12 grid gap-5 md:grid-cols-3">
       {
         commitment.points.map((point) => (
           <li class="rounded-3xl border border-white/10 bg-white/5 p-7">

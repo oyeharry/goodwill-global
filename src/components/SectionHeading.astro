@@ -11,7 +11,7 @@ interface Props {
 const { eyebrow, title, lead, align = 'left', light = false } = Astro.props;
 ---
 
-<div class:list={['max-w-2xl', align === 'center' && 'mx-auto text-center']}>
+<div data-reveal class:list={['max-w-2xl', align === 'center' && 'mx-auto text-center']}>
   <p
     class:list={[
       'text-xs font-semibold tracking-[0.22em] uppercase',
@@ -21,6 +21,7 @@ const { eyebrow, title, lead, align = 'left', light = false } = Astro.props;
     {eyebrow}
   </p>
   <h2
+    data-split
     class:list={[
       'mt-3 font-display text-3xl leading-tight font-semibold text-balance sm:text-4xl',
       light ? 'text-white' : 'text-brand-950',

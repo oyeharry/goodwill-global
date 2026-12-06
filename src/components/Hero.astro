@@ -3,48 +3,64 @@ import Icon from '@/components/Icon.astro';
 import { hero, workAreas } from '@/data/content';
 ---
 
-<section id="top" class="relative isolate overflow-hidden bg-brand-950 text-white">
+<section id="top" data-hero class="relative isolate overflow-hidden bg-brand-950 text-white">
   <!-- Decorative backdrop -->
   <div class="absolute inset-0 -z-10" aria-hidden="true">
     <div class="absolute inset-0 bg-linear-to-br from-brand-900 via-brand-950 to-brand-950"></div>
     <!-- Radial gradients instead of blur filters: same glow, far cheaper to paint on phones. -->
     <div class="hero-glow absolute inset-0"></div>
-    <svg
-      viewBox="0 0 600 600"
-      class="absolute top-1/2 -right-40 hidden h-[52rem] w-[52rem] -translate-y-1/2 stroke-white/10 md:block"
-      fill="none"
-    >
-      <circle cx="300" cy="300" r="290"></circle>
-      <ellipse cx="300" cy="300" rx="290" ry="110"></ellipse>
-      <ellipse cx="300" cy="300" rx="290" ry="210"></ellipse>
-      <ellipse cx="300" cy="300" rx="110" ry="290"></ellipse>
-      <ellipse cx="300" cy="300" rx="210" ry="290"></ellipse>
-      <path d="M10 300h580M300 10v580"></path>
-    </svg>
+    <!-- The globe slowly turns and leans towards the pointer. -->
+    <div class="hero-globe absolute top-1/2 -right-56 h-[40rem] w-[40rem] sm:-right-40 md:h-[56rem] md:w-[56rem]">
+      <svg viewBox="0 0 600 600" class="globe-spin h-full w-full stroke-white/10" fill="none">
+        <circle cx="300" cy="300" r="290"></circle>
+        <ellipse cx="300" cy="300" rx="290" ry="110"></ellipse>
+        <ellipse cx="300" cy="300" rx="290" ry="210"></ellipse>
+        <ellipse cx="300" cy="300" rx="110" ry="290"></ellipse>
+        <ellipse cx="300" cy="300" rx="210" ry="290"></ellipse>
+        <path d="M10 300h580M300 10v580"></path>
+        <circle cx="300" cy="10" r="5" class="fill-accent-400 stroke-none"></circle>
+        <circle cx="590" cy="300" r="4" class="fill-white/40 stroke-none"></circle>
+        <circle cx="90" cy="460" r="4" class="fill-accent-400/70 stroke-none"></circle>
+      </svg>
+    </div>
   </div>
 
-  <div class="container-page pt-40 pb-20 sm:pt-52 sm:pb-28">
-    <p class="text-xs font-semibold tracking-[0.25em] text-accent-300 uppercase">{hero.eyebrow}</p>
-    <h1 class="mt-5 max-w-3xl font-display text-5xl leading-[1.05] font-semibold text-balance sm:text-7xl">
+  <div class="container-page pt-36 pb-16 sm:pt-48 sm:pb-20">
+    <p data-reveal class="text-xs font-semibold tracking-[0.25em] text-accent-300 uppercase">{hero.eyebrow}</p>
+    <h1
+      data-split
+      class="mt-5 max-w-4xl font-display text-[3.4rem] leading-[0.98] font-semibold tracking-tight sm:text-8xl"
+    >
       {hero.title}
     </h1>
-    <p class="mt-6 max-w-xl text-lg text-white/80 sm:text-xl">{hero.lead}</p>
+    <p data-reveal style="--reveal-delay: 350ms" class="mt-7 max-w-xl text-lg text-white/80 sm:text-xl">
+      {hero.lead}
+    </p>
 
-    <div class="mt-9 flex flex-wrap gap-3">
-      <a href="#get-involved" class="btn btn-primary">
-        Get involved <Icon name="arrow" class="h-4 w-4" />
+    <div data-reveal style="--reveal-delay: 500ms" class="mt-9 flex flex-wrap gap-3">
+      <a href="#get-involved" class="btn btn-primary group">
+        Get involved <Icon name="arrow" class="h-4 w-4 transition group-hover:translate-x-1" />
       </a>
       <a href="#work" class="btn btn-outline-light">What we do</a>
     </div>
+  </div>
 
-    <ul class="mt-14 flex max-w-3xl flex-wrap gap-2 border-t border-white/15 pt-8">
+  <!-- Ticker of the areas of work. -->
+  <div class="marquee border-y border-white/10 bg-white/[0.03] py-5" aria-label="Areas of work">
+    <ul class="marquee-track">
       {
-        workAreas.map((area) => (
-          <li class="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-2 text-sm text-white/85">
-            <Icon name={area.icon} class="h-4 w-4 shrink-0 text-accent-400" />
-            {area.short}
-          </li>
-        ))
+        [0, 1].map((copy) =>
+          workAreas.map((area) => (
+            <li
+              class="flex shrink-0 items-center gap-3 px-6 font-display text-xl text-white/85 sm:text-2xl"
+              aria-hidden={copy === 1 ? 'true' : undefined}
+            >
+              <Icon name={area.icon} class="h-5 w-5 shrink-0 text-accent-400" />
+              {area.short}
+              <span class="ml-6 text-accent-500/60" aria-hidden="true">✦</span>
+            </li>
+          )),
+        )
       }
     </ul>
   </div>
@@ -56,4 +72,46 @@ import { hero, workAreas } from '@/data/content';
       radial-gradient(40rem 40rem at 100% 0%, rgb(31 85 176 / 0.45), transparent 65%),
       radial-gradient(32rem 32rem at 0% 100%, rgb(212 160 44 / 0.16), transparent 65%);
   }
+
+  .hero-globe {
+    transform: translate(calc(var(--px, 0) * 18px), calc(-50% + var(--py, 0) * 18px));
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .globe-spin {
+    animation: globe-spin 120s linear infinite;
+  }
+
+  @keyframes globe-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .globe-spin {
+      animation: none;
+    }
+
+    .hero-globe {
+      transition: none;
+    }
+  }
 </style>
+
+<script>
+  // Lean the globe gently towards the pointer.
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const globe = hero?.querySelector<HTMLElement>('.hero-globe');
+  if (hero && globe && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    hero.addEventListener('pointermove', (event) => {
+      const rect = hero.getBoundingClientRect();
+      globe.style.setProperty('--px', ((event.clientX - rect.left) / rect.width - 0.5).toFixed(3));
+      globe.style.setProperty('--py', ((event.clientY - rect.top) / rect.height - 0.5).toFixed(3));
+    });
+    hero.addEventListener('pointerleave', () => {
+      globe.style.setProperty('--px', '0');
+      globe.style.setProperty('--py', '0');
+    });
+  }
+</script>

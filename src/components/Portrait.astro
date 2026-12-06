@@ -10,18 +10,21 @@ interface Props {
   /** Responsive `sizes` hint so phones download only what they display. Defaults to a fixed `size`. */
   sizes?: string;
   class?: string;
+  /** Small round avatar: uses the person's zoomed-out `avatar` image when there is one. */
+  avatar?: boolean;
 }
 
-const { person, size = 400, sizes = `${size}px`, class: className } = Astro.props;
+const { person, size = 400, sizes = `${size}px`, class: className, avatar = false } = Astro.props;
+const image = (avatar && person.avatar) || person.photo;
 // 1x / 2x / 3x of the display size covers every phone pixel density without oversized downloads.
 const widths = [...new Set([size / 2, size, size * 2].map(Math.round))];
 ---
 
 <div class:list={['overflow-hidden bg-linear-to-br from-brand-700 to-brand-950', className]}>
   {
-    person.photo ? (
+    image ? (
       <Image
-        src={person.photo}
+        src={image}
         alt={`Portrait of ${person.name}`}
         width={size}
         height={Math.round(size * 1.2)}

@@ -2,7 +2,9 @@ import type { ImageMetadata } from 'astro';
 import karanpreetPhoto from '@/assets/team/karanpreet-kaur.jpg';
 import nehaPhoto from '@/assets/team/neha-rameshbhai-patel.jpg';
 import rakeshPhoto from '@/assets/team/rakesh-kumar.jpg';
+import avinashAvatar from '@/assets/team/avinash-kumar-avatar.jpg';
 import avinashPhoto from '@/assets/team/avinash-kumar.jpg';
+import nehaAvatar from '@/assets/team/neha-rameshbhai-patel-avatar.jpg';
 import sagarPhoto from '@/assets/team/sagar-jaswal.jpg';
 import sahilPhoto from '@/assets/team/sahil-thakur.jpg';
 import sunilPhoto from '@/assets/team/sunil-kumar-thakur.jpg';
@@ -23,6 +25,11 @@ export interface Person {
   profession?: string;
   /** Optional portrait. Without one, the card shows the person's initials. */
   photo?: ImageMetadata;
+  /**
+   * Optional zoomed-out version of the portrait for small round avatars, for
+   * photos cropped so tightly that the face would fill the whole circle.
+   */
+  avatar?: ImageMetadata;
   /** Optional personal vision for joining the foundation. */
   vision?: PersonalVision;
   /** Optional full list of qualifications, shown with institutions in the "Read vision" pop-up. */
@@ -71,6 +78,7 @@ export const boardOfDirectors: Person[] = [
     role: 'Director',
     profession: 'Master of Human Resource Development',
     photo: nehaPhoto,
+    avatar: nehaAvatar,
     vision: {
       quote:
         'My mission is to serve humanity beyond boundaries, respect every individual, protect the vulnerable, and spread peace through my actions.',
@@ -142,6 +150,7 @@ export const officeBearers: Person[] = [
     name: 'Avinash Kumar',
     role: 'Secretary',
     photo: avinashPhoto,
+    avatar: avinashAvatar,
     vision: {
       quote: 'Kindness, humanity and social responsibility should guide everything we do.',
       paragraphs: [

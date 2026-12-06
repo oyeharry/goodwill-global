@@ -6,7 +6,8 @@
  * Alive: every dot floats gently on its own, the gold core a little more,
  * and the glow behind it breathes. When the pointer moves over the
  * surrounding box, nearby dots drift towards it and spring back when it
- * leaves. Purely visual, so it is
+ * leaves. A tap (or click) sends a ripple out from that point: nearby dots
+ * are pushed gently away and bounce back, so it responds to touch too. Purely visual, so it is
  * hidden from screen readers, and it stays still for people who prefer
  * reduced motion.
  */
@@ -115,6 +116,9 @@ const links = [
   const EASE = 0.12; // how quickly dots follow and settle
   const FLOAT_CORE = 3.5; // SVG units: idle float of the gold dots
   const FLOAT_MEMBER = 1.6; // SVG units: idle float of the white dots
+  const TAP_RADIUS = 150; // SVG units: how far a tap's ripple reaches
+  const TAP_PUSH = 26; // SVG units: how far a tap pushes the nearest dots
+  const TAP_HOLD = 260; // ms before pushed dots spring back
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -216,6 +220,51 @@ const links = [
       start();
     });
 
+    // Turn a screen position into the SVG's own coordinates.
+    function toSvg(event: PointerEvent) {
+      const ctm = svg.getScreenCTM();
+      return ctm ? new DOMPoint(event.clientX, event.clientY).matrixTransform(ctm.inverse()) : null;
+    }
+
+    // A soft gold ring that grows out from the tap and fades.
+    function ripple(x: number, y: number) {
+      const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      ring.setAttribute('cx', x.toFixed(1));
+      ring.setAttribute('cy', y.toFixed(1));
+      ring.setAttribute('r', '70');
+      ring.setAttribute('class', 'network-ripple');
+      svg.append(ring);
+      ring.addEventListener('animationend', () => ring.remove());
+    }
+
+    let tapTimer = 0;
+    area.addEventListener('pointerdown', (event) => {
+      if (reduceMotion.matches) return;
+      const pt = toSvg(event);
+      if (!pt) return;
+      ripple(pt.x, pt.y);
+      // Push nearby dots away from the tap, then let them spring back.
+      dots.forEach((d) => {
+        const dx = d.homeX - pt.x;
+        const dy = d.homeY - pt.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const push = Math.max(0, 1 - dist / TAP_RADIUS) * TAP_PUSH;
+        d.pullX = (dx / dist) * push;
+        d.pullY = (dy / dist) * push;
+      });
+      hovering = true;
+      start();
+      window.clearTimeout(tapTimer);
+      tapTimer = window.setTimeout(() => {
+        dots.forEach((d) => {
+          d.pullX = 0;
+          d.pullY = 0;
+        });
+        if (event.pointerType !== 'mouse') hovering = false;
+        start();
+      }, TAP_HOLD);
+    });
+
     area.addEventListener('pointerleave', () => {
       hovering = false;
       dots.forEach((d) => {
@@ -226,3 +275,27 @@ const links = [
     });
   });
 </script>
+
+<style is:global>
+  /* Ring that spreads from a tap on the members network. */
+  .network-ripple {
+    fill: none;
+    stroke: #e0b552;
+    stroke-width: 1.5;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: network-ripple 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  }
+
+  @keyframes network-ripple {
+    from {
+      opacity: 0.8;
+      transform: scale(0.05);
+    }
+
+    to {
+      opacity: 0;
+      transform: scale(1);
+    }
+  }
+</style>

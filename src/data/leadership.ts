@@ -2,7 +2,6 @@ import type { ImageMetadata } from 'astro';
 import karanpreetPhoto from '@/assets/team/karanpreet-kaur.jpg';
 import nehaPhoto from '@/assets/team/neha-rameshbhai-patel.jpg';
 import rakeshPhoto from '@/assets/team/rakesh-kumar.jpg';
-import avinashAvatar from '@/assets/team/avinash-kumar-avatar.jpg';
 import avinashPhoto from '@/assets/team/avinash-kumar.jpg';
 import nehaAvatar from '@/assets/team/neha-rameshbhai-patel-avatar.jpg';
 import sagarPhoto from '@/assets/team/sagar-jaswal.jpg';
@@ -150,7 +149,6 @@ export const officeBearers: Person[] = [
     name: 'Avinash Kumar',
     role: 'Secretary',
     photo: avinashPhoto,
-    avatar: avinashAvatar,
     vision: {
       quote: 'Kindness, humanity and social responsibility should guide everything we do.',
       paragraphs: [
